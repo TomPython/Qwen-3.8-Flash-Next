@@ -29,7 +29,7 @@ assert_dry_run_stub() {
   fi
   local actual expected stub_root
   actual=$(command -v docker 2>/dev/null || true)
-  stub_root=$(cd "$(dirname "$STUB_DOCKER_LOG")" 2>/dev/null && pwd -P || true)
+  stub_root=$(cd "$(dirname "$STUB_DOCKER_LOG")" 2>/dev/null && pwd -P) || stub_root=
   expected="$stub_root/bin/docker"
   if [[ -z "$actual" || -z "$stub_root" ]]; then
     printf '%s\n' '--dry-run recording Docker stub is unavailable' >&2
