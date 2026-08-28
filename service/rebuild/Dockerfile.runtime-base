@@ -1,0 +1,12 @@
+FROM garenleeasa/lsglang@sha256:dbac8e6285a09ece832597502b1db56ae7139fea2d14dc789ae852d0ff988c08
+
+LABEL org.opencontainers.image.base.digest="sha256:dbac8e6285a09ece832597502b1db56ae7139fea2d14dc789ae852d0ff988c08" \
+      org.opencontainers.image.revision="d720c77b8cd3c855e23ed5bc78f6909e3890c411" \
+      org.opencontainers.image.version="lsglang-1.4.13-lk_moe-2.4.0"
+
+COPY wheels/ /tmp/qwen38-wheels/
+RUN /root/miniconda3/bin/python -m pip install --no-cache-dir --no-deps \
+      --force-reinstall \
+      /tmp/qwen38-wheels/lk_moe-2.4.0-*.whl \
+      /tmp/qwen38-wheels/lsglang-1.4.13-py3-none-any.whl \
+    && rm -rf /tmp/qwen38-wheels

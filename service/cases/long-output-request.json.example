@@ -1,0 +1,13 @@
+{
+  "model": "Qwen3.8-Flash-Next-NVFP4",
+  "messages": [
+    {
+      "role": "user",
+      "content": "请输出一个完整的单文件 HTML 仿真鱼缸，包含可交互的小鱼，并将代码控制在 1000 行以内。不要省略代码。"
+    }
+  ],
+  "temperature": 0,
+  "max_tokens": 16384,
+  "stream": false,
+  "chat_template_kwargs": {"enable_thinking": false}
+}

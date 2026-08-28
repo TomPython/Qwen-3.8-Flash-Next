@@ -1,0 +1,13 @@
+.env.runtime
+.env.runtime.*
+.build/
+__pycache__/
+*.py[cod]
+*.log
+*.pid
+*.tar
+*.tar.gz
+models/
+weights/
+cache/
+evidence/

@@ -1,0 +1,14 @@
+ARG RUNTIME_BASE
+FROM ${RUNTIME_BASE}
+
+COPY flash_attn_4-4.0.0b28-py3-none-any.whl /tmp/
+RUN printf '%s  %s\n' \
+      'b6fc43864488b97becee5c123536bc7d0de98bfac0754973aa6c00521eced9cf' \
+      '/tmp/flash_attn_4-4.0.0b28-py3-none-any.whl' \
+      | sha256sum -c - \
+    && /root/miniconda3/bin/python -m pip install --no-deps --force-reinstall \
+      /tmp/flash_attn_4-4.0.0b28-py3-none-any.whl \
+    && rm -f /tmp/flash_attn_4-4.0.0b28-py3-none-any.whl
+
+LABEL io.github.qwen38-flash-next-sm89.fa4.release="fa4-v4.0.0.beta28" \
+      io.github.qwen38-flash-next-sm89.fa4.sha256="b6fc43864488b97becee5c123536bc7d0de98bfac0754973aa6c00521eced9cf"

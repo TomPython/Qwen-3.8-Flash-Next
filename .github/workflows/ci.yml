@@ -1,0 +1,42 @@
+name: static-checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Public tree and Python checks
+        run: |
+          python3 scripts/public_tree_check.py
+          python3 -m compileall -q service scripts
+      - name: Service package checksums
+        run: |
+          cd service
+          sha256sum -c SHA256SUMS
+      - name: Shell syntax
+        run: |
+          bash -n service/servicectl.sh
+          bash -n service/rebuild/build_runtime.sh
+          bash -n service/rebuild/run_kernel_gate.sh
+          if command -v shellcheck >/dev/null 2>&1; then
+            shellcheck service/servicectl.sh service/rebuild/*.sh
+          else
+            echo 'shellcheck unavailable; syntax and executable workflow tests still run'
+          fi
+      - name: Executable shell workflow semantics
+        run: python3 scripts/test_shell_workflows.py
+      - name: Compose structure
+        run: |
+          docker compose --env-file service/service.env.example \
+            -f service/compose.yaml config --quiet
+          docker compose --env-file service/service.env.32768.example \
+            -f service/compose.yaml config --quiet
+          docker compose --env-file service/service.env.200k.experimental.example \
+            -f service/compose.yaml config --quiet

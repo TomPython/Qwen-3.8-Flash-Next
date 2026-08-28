@@ -1,0 +1,81 @@
+name: ${Q38_PROJECT_NAME:-qwen38-flash-next-sm89}
+
+services:
+  qwen38-flash-next:
+    image: ${Q38_IMAGE_TAG:?set Q38_IMAGE_TAG}
+    pull_policy: never
+    container_name: ${Q38_CONTAINER_NAME:-qwen38-flash-next-sm89}
+    restart: "no"
+    labels:
+      io.github.qwen38-flash-next-sm89.guide: "true"
+      io.github.qwen38-flash-next-sm89.runtime.digest: "${Q38_IMAGE_ID:?set Q38_IMAGE_ID}"
+      io.github.qwen38-flash-next-sm89.model.revision: "${Q38_MODEL_REVISION:?set Q38_MODEL_REVISION}"
+    entrypoint:
+      - ${Q38_SGLANG_BIN:-/root/miniconda3/bin/sglang}
+    command:
+      - serve
+      - --model
+      - /model
+      - --served-model-name
+      - Qwen3.8-Flash-Next-NVFP4
+      - --host
+      - 0.0.0.0
+      - --port
+      - "19886"
+      - --trust-remote-code
+      - --tensor-parallel-size
+      - "2"
+      - --max-running-requests
+      - "${Q38_MAX_RUNNING_REQUESTS:-2}"
+      - --chunked-prefill-size
+      - "8192"
+      - --max-total-tokens
+      - "${Q38_MAX_TOTAL_TOKENS:-36000}"
+      - --mem-fraction-static
+      - "0.95"
+      - --context-length
+      - "${Q38_CONTEXT_LENGTH:-8192}"
+      - --reasoning-parser
+      - auto
+    environment:
+      CUDA_DEVICE_ORDER: PCI_BUS_ID
+      CUDA_VISIBLE_DEVICES: "0,1"
+      LVLLM_MOE_NUMA_ENABLED: "1"
+      LVLLM_EMBEDDING_NUMA_ENABLED: "1"
+      LK_THREAD_BINDING: CPU_CORE
+      LK_THREADS: "${Q38_LK_THREADS:-32}"
+      OMP_NUM_THREADS: "1"
+      LVLLM_ENABLE_NUMA_INTERLEAVE: "1"
+      LVLLM_GPU_PREFETCH_WINDOW: "1"
+      LVLLM_GPU_PREFILL_MIN_BATCH_SIZE: "1024"
+      LK_POWER_SAVING: "1"
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    volumes:
+      - type: bind
+        source: ${Q38_MODEL_DIR:?set Q38_MODEL_DIR}
+        target: /model
+        read_only: true
+    ports:
+      - "127.0.0.1:${Q38_HOST_PORT:-19886}:19886"
+    cap_add:
+      - SYS_NICE
+    shm_size: 32gb
+    stop_grace_period: 60s
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0", "1"]
+              capabilities: [gpu]
+    healthcheck:
+      test:
+        - CMD
+        - ${Q38_RUNTIME_PYTHON:-/root/miniconda3/bin/python}
+        - -c
+        - "import urllib.request; response=urllib.request.urlopen('http://127.0.0.1:19886/health', timeout=15); raise SystemExit(0 if response.status == 200 else 1)"
+      interval: 10s
+      timeout: 20s
+      retries: 12
+      start_period: 900s

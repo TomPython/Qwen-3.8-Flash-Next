@@ -1,0 +1,41 @@
+name: Reproduction problem
+description: Report a reproducible runtime, service, or correctness problem.
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Do not include credentials, private addresses, model weights, or internal paths.
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU and compute capability
+      placeholder: 2 x RTX 4090, SM89
+    validations:
+      required: true
+  - type: input
+    id: image
+    attributes:
+      label: Image ID
+      placeholder: sha256:...
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model revision
+      placeholder: commit hash
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Minimal reproduction
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Redacted logs and correctness evidence
+    validations:
+      required: true

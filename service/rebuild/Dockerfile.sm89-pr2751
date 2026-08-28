@@ -1,0 +1,22 @@
+ARG FA4_BASE
+FROM ${FA4_BASE}
+
+COPY port_fa4_b28_sm89.py /tmp/port_fa4_b28_sm89.py
+RUN printf '%s  %s\n' \
+      '1e344aad841b50086e47a08fe1f671628efa00a7261c10d6ab266212ee4053aa' \
+      '/tmp/port_fa4_b28_sm89.py' \
+      | sha256sum -c - \
+    && /root/miniconda3/bin/python /tmp/port_fa4_b28_sm89.py \
+      --source /root/miniconda3/lib/python3.12/site-packages/flash_attn/cute/interface.py \
+      --output /root/miniconda3/lib/python3.12/site-packages/flash_attn/cute/interface.py \
+    && printf '%s  %s\n' \
+      '5e78458a260727849d4d08ee159461c4c7f697b0d78918705697c1aac05e0c18' \
+      '/root/miniconda3/lib/python3.12/site-packages/flash_attn/cute/interface.py' \
+      | sha256sum -c - \
+    && /root/miniconda3/bin/python -c "from flash_attn.cute.interface import _tile_size_fwd_sm80; c=_tile_size_fwd_sm80(256,256); assert (c.m_block_size,c.n_block_size)==(128,32); print(c)" \
+    && rm -f /tmp/port_fa4_b28_sm89.py
+
+LABEL io.github.qwen38-flash-next-sm89.fa4.upstream-pr="Dao-AILab/flash-attention#2751" \
+      io.github.qwen38-flash-next-sm89.fa4.upstream-head="acb0dc1372873c8aef1e92dd0a28f3735929c70c" \
+      io.github.qwen38-flash-next-sm89.fa4.port-sha256="1e344aad841b50086e47a08fe1f671628efa00a7261c10d6ab266212ee4053aa" \
+      io.github.qwen38-flash-next-sm89.fa4.patched-interface-sha256="5e78458a260727849d4d08ee159461c4c7f697b0d78918705697c1aac05e0c18"

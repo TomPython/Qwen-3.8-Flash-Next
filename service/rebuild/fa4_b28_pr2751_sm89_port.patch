@@ -1,0 +1,30 @@
+diff --git a/flash_attn/cute/interface.py b/flash_attn/cute/interface.py
+--- a/flash_attn/cute/interface.py
++++ b/flash_attn/cute/interface.py
+@@ -173,6 +173,17 @@ def _tile_size_fwd_sm90(head_dim, head_dim_v, is_causal, is_local, sparse_block_
+         tile_n = 64 if is_local else 80
+         return FwdConfig(128, tile_n, True, True)
+ 
++
++def _tile_size_fwd_sm80(head_dim, head_dim_v):
++    d = max(head_dim, head_dim_v)
++    if d <= 192:
++        return FwdConfig(128, 64, True, True)
++    elif d <= 224:
++        return FwdConfig(128, 48, True, True)
++    else:
++        return FwdConfig(128, 32, True, True)
++
++
+ @dataclass(frozen=True)
+ class BwdConfig:
+     m_block_size: int
+@@ -324,7 +335,7 @@ def _get_fwd_config(
+             if head_dim > 64:
+                 cfg = FwdConfig(128, 64, True, True)
+         elif arch // 10 == 8:
+-            cfg = FwdConfig(128, 64, True, True)  # SM80, should tune
++            cfg = _tile_size_fwd_sm80(head_dim, head_dim_v)
+         elif arch // 10 == 9:
+             sparse_q = get_sparse_q_block_size(block_sparse_tensors, seqlen_q)
+             cfg = _tile_size_fwd_sm90(
